@@ -1,0 +1,160 @@
+import { useState, useRef } from 'react';
+import { Item } from '../App';
+
+interface ItemEditorProps {
+  items: Item[];
+  setItems: React.Dispatch<React.SetStateAction<Item[]>>;
+}
+
+function ItemEditor({ items, setItems }: ItemEditorProps) {
+  const [textInput, setTextInput] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const addTextItem = () => {
+    if (textInput.trim()) {
+      setItems([...items, {
+        id: Date.now().toString(),
+        type: 'text',
+        content: textInput.trim()
+      }]);
+      setTextInput('');
+    }
+  };
+
+  const addImageItem = () => {
+    if (imageUrl.trim()) {
+      setItems([...items, {
+        id: Date.now().toString(),
+        type: 'image',
+        content: imageUrl.trim()
+      }]);
+      setImageUrl('');
+    }
+  };
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    
+    if (!files || files.length === 0) {
+      return;
+    }
+
+    const newItems: Item[] = [];
+    
+    Array.from(files).forEach((file, index) => {
+      const objectUrl = URL.createObjectURL(file);
+      
+      if (objectUrl) {
+        newItems.push({
+          id: Date.now().toString() + index,
+          type: 'image',
+          content: objectUrl
+        });
+      }
+    });
+
+    if (newItems.length > 0) {
+      setItems((prevItems) => [...prevItems, ...newItems]);
+    }
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const removeItem = (id: string) => {
+    setItems(items.filter(item => item.id !== id));
+  };
+
+  return (
+    <div className="editor">
+      <h2>添加抽取项</h2>
+      
+      <div className="section">
+        <h3>文字项</h3>
+        <div className="input-group">
+          <input
+            type="text"
+            value={textInput}
+            onChange={(e) => setTextInput(e.target.value)}
+            placeholder="输入文字..."
+            onKeyPress={(e) => e.key === 'Enter' && addTextItem()}
+          />
+          <button onClick={addTextItem}>添加文字</button>
+        </div>
+        <div className="quick-add">
+          <span>快速添加多个（换行分隔）：</span>
+          <textarea
+            placeholder="输入多行文字，每行一个"
+            onBlur={(e) => {
+              const lines = e.target.value.split('\n').filter(l => l.trim());
+              if (lines.length > 0) {
+                const newItems = lines.map(line => ({
+                  id: Date.now() + Math.random().toString(),
+                  type: 'text' as const,
+                  content: line.trim()
+                }));
+                setItems([...items, ...newItems]);
+                e.target.value = '';
+              }
+            }}
+          />
+        </div>
+      </div>
+
+      <div className="section">
+        <h3>图片项</h3>
+        <div className="input-group">
+          <input
+            type="text"
+            value={imageUrl}
+            onChange={(e) => setImageUrl(e.target.value)}
+            placeholder="输入图片URL..."
+          />
+          <button onClick={addImageItem}>添加图片URL</button>
+        </div>
+        <div className="input-group" style={{ marginTop: '10px' }}>
+          <label htmlFor="file-input" className="file-input-label">
+            📁 选择本地图片文件
+          </label>
+          <input
+            id="file-input"
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={handleFileSelect}
+            className="file-input"
+          />
+        </div>
+      </div>
+
+      <div className="items-list">
+        <h3>当前抽取项 ({items.length})</h3>
+        <div className="items-grid">
+          {items.map((item, index) => (
+            <div key={item.id} className="item-card">
+              {item.type === 'text' ? (
+                <span>{item.content}</span>
+              ) : (
+                <img src={item.content} alt={`item-${index}`} />
+              )}
+              <button
+                className="remove-btn"
+                onClick={() => removeItem(item.id)}
+              >
+                ×
+              </button>
+            </div>
+          ))}
+        </div>
+        {items.length === 0 && (
+          <p className="empty-state">暂无抽取项，请添加文字或图片</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default ItemEditor;
