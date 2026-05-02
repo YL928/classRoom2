@@ -10,6 +10,7 @@ function ItemEditor({ items, setItems }: ItemEditorProps) {
   const [textInput, setTextInput] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const txtFileInputRef = useRef<HTMLInputElement>(null);
 
   const addTextItem = () => {
     if (textInput.trim()) {
@@ -30,6 +31,42 @@ function ItemEditor({ items, setItems }: ItemEditorProps) {
         content: imageUrl.trim()
       }]);
       setImageUrl('');
+    }
+  };
+
+  const handleTxtFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const content = event.target?.result as string;
+      const lines = content.split('\n').filter(line => line.trim());
+      
+      const existingContents = new Set(items.map(item => item.content));
+      const seenInFile = new Set<string>();
+      const uniqueNewItems: Item[] = [];
+      
+      lines.forEach((line, index) => {
+        const trimmedLine = line.trim();
+        if (!seenInFile.has(trimmedLine) && !existingContents.has(trimmedLine)) {
+          seenInFile.add(trimmedLine);
+          uniqueNewItems.push({
+            id: Date.now().toString() + index,
+            type: 'text' as const,
+            content: trimmedLine
+          });
+        }
+      });
+
+      if (uniqueNewItems.length > 0) {
+        setItems([...items, ...uniqueNewItems]);
+      }
+    };
+    reader.readAsText(file);
+
+    if (txtFileInputRef.current) {
+      txtFileInputRef.current.value = '';
     }
   };
 
@@ -99,6 +136,19 @@ function ItemEditor({ items, setItems }: ItemEditorProps) {
                 e.target.value = '';
               }
             }}
+          />
+        </div>
+        <div className="input-group" style={{ marginTop: '15px' }}>
+          <label htmlFor="txt-file-input" className="file-input-label">
+            📄 导入 TXT 文件
+          </label>
+          <input
+            id="txt-file-input"
+            ref={txtFileInputRef}
+            type="file"
+            accept=".txt,text/plain"
+            onChange={handleTxtFileSelect}
+            className="file-input"
           />
         </div>
       </div>

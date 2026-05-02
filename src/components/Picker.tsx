@@ -4,10 +4,12 @@ import { Item } from '../App';
 interface PickerProps {
   items: Item[];
   result: Item | null;
-  setResult: React.Dispatch<React.SetStateAction<Item | null>>;
+  setResult: (item: Item) => void;
+  isRepeat: boolean;
+  setIsRepeat: (value: boolean) => void;
 }
 
-function Picker({ items, result, setResult }: PickerProps) {
+function Picker({ items, result, setResult, isRepeat, setIsRepeat }: PickerProps) {
   const [isSpinning, setIsSpinning] = useState(false);
   const [displayItem, setDisplayItem] = useState<Item | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -108,9 +110,23 @@ function Picker({ items, result, setResult }: PickerProps) {
       {result && !isSpinning && (
         <div className="result-info">
           <p>抽取结果已产生！</p>
-          <button onClick={() => setResult(null)}>清除结果</button>
+          <button onClick={() => setResult(null as any)}>清除结果</button>
         </div>
       )}
+
+      <div className="repeat-option">
+        <label>
+          <input
+            type="checkbox"
+            checked={isRepeat}
+            onChange={(e) => setIsRepeat(e.target.checked)}
+          />
+          <span>允许重复抽取</span>
+        </label>
+        {!isRepeat && items.length === 0 && (
+          <p className="warning">所有抽取项已使用完毕！</p>
+        )}
+      </div>
 
       {items.length === 0 && (
         <p className="warning">请先添加抽取项</p>
