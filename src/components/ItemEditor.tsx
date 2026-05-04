@@ -38,9 +38,7 @@ function ItemEditor({ items, setItems }: ItemEditorProps) {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const content = event.target?.result as string;
+    file.text().then((content: string) => {
       const lines = content.split('\n').filter(line => line.trim());
       
       const existingContents = new Set(items.map(item => item.content));
@@ -62,8 +60,7 @@ function ItemEditor({ items, setItems }: ItemEditorProps) {
       if (uniqueNewItems.length > 0) {
         setItems([...items, ...uniqueNewItems]);
       }
-    };
-    reader.readAsText(file);
+    });
 
     if (txtFileInputRef.current) {
       txtFileInputRef.current.value = '';
@@ -150,6 +147,16 @@ function ItemEditor({ items, setItems }: ItemEditorProps) {
             onChange={handleTxtFileSelect}
             className="file-input"
           />
+          <button 
+            onClick={() => {
+              if (confirm('确定要清空所有文字项吗？')) {
+                setItems(items.filter(item => item.type !== 'text'));
+              }
+            }}
+            style={{ marginTop: '10px', background: '#dc3545' }}
+          >
+            🗑️ 清空文字列表
+          </button>
         </div>
       </div>
 
@@ -182,6 +189,18 @@ function ItemEditor({ items, setItems }: ItemEditorProps) {
 
       <div className="items-list">
         <h3>当前抽取项 ({items.length})</h3>
+        {items.length > 0 && (
+          <button 
+            onClick={() => {
+              if (confirm('确定要清空所有抽取项吗？')) {
+                setItems([]);
+              }
+            }}
+            style={{ marginBottom: '15px', background: '#6c757d' }}
+          >
+            🗑️ 清空全部
+          </button>
+        )}
         <div className="items-grid">
           {items.map((item, index) => (
             <div key={item.id} className="item-card">

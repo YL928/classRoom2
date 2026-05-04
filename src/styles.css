@@ -60,6 +60,17 @@ header h1 {
 .wheel-main {
   max-width: 100%;
   width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.surprise-main {
+  max-width: 100%;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
 }
 
 main {

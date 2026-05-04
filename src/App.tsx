@@ -2,6 +2,7 @@ import { useState } from 'react';
 import ItemEditor from './components/ItemEditor';
 import Picker from './components/Picker';
 import Wheel from './components/Wheel';
+import SurpriseBox from './components/SurpriseBox';
 import './styles.css';
 
 export interface Item {
@@ -10,7 +11,7 @@ export interface Item {
   content: string;
 }
 
-type TabType = 'picker' | 'wheel';
+type TabType = 'picker' | 'wheel' | 'surprise';
 
 function App() {
   const [items, setItems] = useState<Item[]>([]);
@@ -47,6 +48,12 @@ function App() {
         >
           🎰 大转盘
         </button>
+        <button 
+          className={`tab-btn ${activeTab === 'surprise' ? 'active' : ''}`}
+          onClick={() => setActiveTab('surprise')}
+        >
+          🎁 惊喜盲盒
+        </button>
       </div>
 
       {activeTab === 'picker' && (
@@ -81,6 +88,12 @@ function App() {
             setOptions={setWheelOptions}
             isRepeat={isRepeat}
           />
+        </main>
+      )}
+
+      {activeTab === 'surprise' && (
+        <main className="surprise-main">
+          <SurpriseBox isRepeat={isRepeat} />
         </main>
       )}
     </div>

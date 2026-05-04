@@ -207,15 +207,12 @@ function Wheel({ options, setOptions, isRepeat }: WheelProps) {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const content = event.target?.result as string;
+    file.text().then((content: string) => {
       const lines = content.split('\n').filter(line => line.trim());
       const uniqueLines = [...new Set(lines.map(line => line.trim()))];
       setOptions(uniqueLines);
       setResult(null);
-    };
-    reader.readAsText(file);
+    });
 
     e.target.value = '';
   };
@@ -233,8 +230,8 @@ function Wheel({ options, setOptions, isRepeat }: WheelProps) {
             <div className="pointer"></div>
             <canvas
               ref={canvasRef}
-              width={400}
-              height={400}
+              width={500}
+              height={500}
               className="wheel-canvas"
             />
           </div>
@@ -272,6 +269,18 @@ function Wheel({ options, setOptions, isRepeat }: WheelProps) {
             onChange={handleFileImport}
             className="file-input"
           />
+          {options.length > 0 && (
+            <button 
+              onClick={() => {
+                if (confirm('确定要清空所有选项吗？')) {
+                  setOptions([]);
+                }
+              }}
+              className="clear-btn"
+            >
+              🗑️ 清空列表
+            </button>
+          )}
         </div>
 
         {options.length > 0 && (

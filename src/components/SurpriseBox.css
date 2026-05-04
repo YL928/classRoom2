@@ -1,0 +1,234 @@
+.surprise-container {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+
+.surprise-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.surprise-header h2 {
+  color: white;
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+}
+
+.surprise-subtitle {
+  color: rgba(255,255,255,0.9);
+  font-size: 1.1rem;
+}
+
+.surprise-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+  width: 100%;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 20px;
+  width: 100%;
+  max-width: 800px;
+  justify-items: center;
+}
+
+.surprise-card-wrapper {
+  position: relative;
+  width: 200px;
+  height: 260px;
+}
+
+.surprise-card {
+  width: 100%;
+  height: 100%;
+  perspective: 1000px;
+  cursor: pointer;
+}
+
+.card-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 1s;
+}
+
+.surprise-card.flipping .card-inner {
+  transform: rotateY(180deg);
+}
+
+.surprise-card.revealed .card-inner {
+  transform: rotateY(180deg);
+}
+
+.card-front, .card-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.card-front {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+}
+
+.joker-face {
+  font-size: 5rem;
+  animation: bounce 1.5s infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-8px) scale(1.05); }
+}
+
+.card-back {
+  background: linear-gradient(135deg, #f093fb, #f5576c);
+  transform: rotateY(180deg);
+  color: white;
+  padding: 15px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.reveal-text {
+  font-size: 1.5rem;
+  font-weight: bold;
+  word-break: break-word;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+  line-height: 1.4;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.reveal-image {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+.card-confetti-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.card-confetti-piece {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  top: 20%;
+  animation: card-confetti-fall 2s ease-out forwards;
+}
+
+@keyframes card-confetti-fall {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(200px) rotate(540deg) scale(0.5);
+    opacity: 0;
+  }
+}
+
+.empty-hint {
+  color: rgba(255,255,255,0.7);
+  font-size: 1.2rem;
+  text-align: center;
+}
+
+.surprise-import {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+.import-label {
+  display: inline-block;
+  padding: 12px 24px;
+  background: linear-gradient(135deg, #48bb78, #38a169);
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.import-label:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(72, 187, 120, 0.4);
+}
+
+.surprise-import .clear-btn {
+  padding: 10px 20px;
+  background: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.surprise-import .clear-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+}
+
+.surprise-stats {
+  margin-top: 20px;
+  padding: 12px 24px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 8px;
+  color: white;
+  font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+  .surprise-header h2 {
+    font-size: 2rem;
+  }
+
+  .cards-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 15px;
+  }
+
+  .surprise-card-wrapper {
+    width: 150px;
+    height: 195px;
+  }
+
+  .joker-face {
+    font-size: 4rem;
+  }
+
+  .reveal-text {
+    font-size: 1.2rem;
+  }
+}
