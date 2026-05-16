@@ -47,7 +47,9 @@ function Picker({ items, result, setResult, isRepeat, setIsRepeat }: PickerProps
     setIsSpinning(true);
     
     let count = 0;
-    const maxCount = 20 + Math.floor(Math.random() * 20);
+    const maxCount = 10;
+    const intervalTime = 50;
+    
     const interval = setInterval(() => {
       const randomIndex = Math.floor(Math.random() * items.length);
       setDisplayItem(items[randomIndex]);
@@ -55,14 +57,16 @@ function Picker({ items, result, setResult, isRepeat, setIsRepeat }: PickerProps
 
       if (count >= maxCount) {
         clearInterval(interval);
-        const finalIndex = Math.floor(Math.random() * items.length);
+        const array = new Uint32Array(1);
+        crypto.getRandomValues(array);
+        const finalIndex = array[0] % items.length;
         const selected = items[finalIndex];
         setDisplayItem(selected);
         setResult(selected);
         setIsSpinning(false);
         playSuccessSound();
       }
-    }, 80 + count * 2);
+    }, intervalTime);
   };
 
   useEffect(() => {
