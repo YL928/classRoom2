@@ -5,9 +5,10 @@ interface WheelProps {
   options: string[];
   isRepeat: boolean;
   setOptions: React.Dispatch<React.SetStateAction<string[]>>;
+  setIsRepeat: (value: boolean) => void;
 }
 
-function Wheel({ options, setOptions, isRepeat }: WheelProps) {
+function Wheel({ options, setOptions, isRepeat, setIsRepeat }: WheelProps) {
   const [isSpinning, setIsSpinning] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [result, setResult] = useState<string | null>(null);
@@ -203,6 +204,17 @@ function Wheel({ options, setOptions, isRepeat }: WheelProps) {
     };
   }, []);
 
+  const [inputValue, setInputValue] = useState('');
+
+  const handleAddOption = () => {
+    const trimmed = inputValue.trim();
+    if (trimmed && !options.includes(trimmed)) {
+      setOptions([...options, trimmed]);
+      setInputValue('');
+      setResult(null);
+    }
+  };
+
   const handleFileImport = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -210,7 +222,8 @@ function Wheel({ options, setOptions, isRepeat }: WheelProps) {
     file.text().then((content: string) => {
       const lines = content.split('\n').filter(line => line.trim());
       const uniqueLines = [...new Set(lines.map(line => line.trim()))];
-      setOptions(uniqueLines);
+      const newLines = uniqueLines.filter(line => !options.includes(line));
+      setOptions([...options, ...newLines]);
       setResult(null);
     });
 
@@ -253,12 +266,33 @@ function Wheel({ options, setOptions, isRepeat }: WheelProps) {
             {isSpinning ? '🎡 转动中...' : '🎲 开始抽奖'}
           </button>
 
+          <button
+            className={`repeat-toggle-btn ${!isRepeat ? 'active' : ''}`}
+            onClick={() => setIsRepeat(!isRepeat)}
+            disabled={isSpinning}
+          >
+            {isRepeat ? '🔄 允许重复抽选' : '🚫 不重复抽选'}
+          </button>
+
           {!isRepeat && (
             <p className="repeat-hint">抽中后将从列表中移除</p>
           )}
         </div>
 
         <div className="wheel-import">
+          <div className="input-group">
+            <input
+              type="text"
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              placeholder="输入抽奖项..."
+              onKeyPress={(e) => e.key === 'Enter' && handleAddOption()}
+              className="wheel-input"
+            />
+            <button onClick={handleAddOption} className="add-option-btn">
+              添加
+            </button>
+          </div>
           <label htmlFor="wheel-txt-input" className="import-label">
             📄 导入 TXT 文件
           </label>

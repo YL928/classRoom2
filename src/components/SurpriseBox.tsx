@@ -11,6 +11,7 @@ function SurpriseBox({ isRepeat }: SurpriseBoxProps) {
   const [revealedItems, setRevealedItems] = useState<Set<string>>(new Set());
   const [flippingItems, setFlippingItems] = useState<Set<string>>(new Set());
   const [confettiItems, setConfettiItems] = useState<Set<string>>(new Set());
+  const [inputValue, setInputValue] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const txtFileInputRef = useRef<HTMLInputElement>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -148,6 +149,23 @@ function SurpriseBox({ isRepeat }: SurpriseBoxProps) {
     }
   };
 
+  const handleAddTextItem = () => {
+    const trimmed = inputValue.trim();
+    if (trimmed) {
+      const existingContents = new Set(items.map(item => item.content));
+      if (!existingContents.has(trimmed)) {
+        const newItem: Item = {
+          id: Date.now().toString() + '-' + Math.random(),
+          type: 'text',
+          content: trimmed
+        };
+        setItems(prev => shuffleArray([...prev, newItem]));
+        setRevealedItems(new Set());
+        setInputValue('');
+      }
+    }
+  };
+
   return (
     <div className="surprise-container">
       <div className="surprise-header">
@@ -170,7 +188,25 @@ function SurpriseBox({ isRepeat }: SurpriseBoxProps) {
                 >
                   <div className="card-inner">
                     <div className="card-front">
-                      <div className="joker-face">🤡</div>
+                      <div className="joker-face">
+                        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                          <ellipse cx="60" cy="22" rx="34" ry="15" fill="#f59e0b"/>
+                          <path d="M28 26 Q22 10 40 12" stroke="#f59e0b" strokeWidth="6" fill="none" strokeLinecap="round"/>
+                          <path d="M52 10 Q56 -2 68 4" stroke="#ef4444" strokeWidth="6" fill="none" strokeLinecap="round"/>
+                          <path d="M84 18 Q98 8 94 26" stroke="#3b82f6" strokeWidth="6" fill="none" strokeLinecap="round"/>
+                          <ellipse cx="60" cy="62" rx="34" ry="38" fill="#fdf2f8" stroke="#e5e7eb" strokeWidth="2"/>
+                          <path d="M40 44 Q48 40 56 44" stroke="#111827" strokeWidth="2.5" fill="none" strokeLinecap="round"/>
+                          <path d="M64 44 Q72 40 80 44" stroke="#111827" strokeWidth="2.5" fill="none" strokeLinecap="round"/>
+                          <ellipse cx="48" cy="56" rx="4.5" ry="6" fill="#111827"/>
+                          <ellipse cx="72" cy="56" rx="4.5" ry="6" fill="#111827"/>
+                          <circle cx="34" cy="72" r="5" fill="#fda4af" opacity="0.8"/>
+                          <circle cx="86" cy="72" r="5" fill="#fda4af" opacity="0.8"/>
+                          <circle cx="60" cy="68" r="8" fill="#ef4444"/>
+                          <circle cx="57" cy="65" r="2.5" fill="#fca5a5"/>
+                          <path d="M44 82 Q60 96 76 82 Q68 88 60 88 Q52 88 44 82 Z" fill="#7f1d1d"/>
+                          <path d="M32 98 Q42 112 60 100 Q78 112 88 98 Q76 118 60 112 Q44 118 32 98 Z" fill="#3b82f6"/>
+                        </svg>
+                      </div>
                     </div>
                     <div className="card-back">
                       {item.type === 'text' ? (
@@ -207,6 +243,19 @@ function SurpriseBox({ isRepeat }: SurpriseBoxProps) {
         )}
 
         <div className="surprise-import">
+          <div className="input-group">
+            <input
+              type="text"
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              placeholder="输入惊喜内容..."
+              onKeyPress={(e) => e.key === 'Enter' && handleAddTextItem()}
+              className="surprise-input"
+            />
+            <button onClick={handleAddTextItem} className="add-option-btn">
+              添加
+            </button>
+          </div>
           <label htmlFor="surprise-txt-input" className="import-label">
             📄 导入 TXT 文件
           </label>

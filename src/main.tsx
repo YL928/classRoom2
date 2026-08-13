@@ -1,9 +1,19 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import ChildWindow from './components/ChildWindow';
+import './styles.css';
+import './components/ChildWindow.css';
+
+// 独立子窗口通过 ?child=1 加载同一页面，渲染独立的子窗口界面
+const isChildWindow = new URLSearchParams(window.location.search).get('child') === '1';
+
+if (isChildWindow) {
+  document.body.classList.add('child-page');
+}
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    {isChildWindow ? <ChildWindow /> : <App />}
   </React.StrictMode>
 );

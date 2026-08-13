@@ -1,0 +1,281 @@
+.countdown-container {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+
+.countdown-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.countdown-header h2 {
+  color: white;
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+}
+
+.countdown-subtitle {
+  color: rgba(255,255,255,0.9);
+  font-size: 1.1rem;
+}
+
+.countdown-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  width: 100%;
+}
+
+.timer-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: rgba(255,255,255,0.12);
+  padding: 60px 70px;
+  border-radius: 28px;
+  border: 1px solid rgba(255,255,255,0.18);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+}
+
+.time-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.time-value {
+  font-size: clamp(4.5rem, 13vw, 9.5rem);
+  font-weight: 900;
+  font-family: 'Courier New', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  /* currentColor 跟随 getTimerColor，数字自发光，远处也清晰可读 */
+  text-shadow:
+    0 0 24px currentColor,
+    0 6px 18px rgba(0,0,0,0.45);
+  transition: color 0.5s ease;
+}
+
+.time-label {
+  color: rgba(255,255,255,0.85);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  margin-top: 10px;
+}
+
+.time-separator {
+  font-size: clamp(3.5rem, 10vw, 7.5rem);
+  font-weight: 700;
+  color: rgba(255,255,255,0.85);
+  margin-top: -14px;
+  text-shadow:
+    0 0 16px rgba(255,255,255,0.25),
+    0 4px 10px rgba(0,0,0,0.4);
+}
+
+.countdown-complete {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #ffd700;
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.slider-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 25px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+}
+
+.slider-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: rgba(255,255,255,0.9);
+  font-size: 1.1rem;
+}
+
+.duration-value {
+  font-weight: bold;
+  color: #667eea;
+  font-size: 1.3rem;
+}
+
+.duration-slider {
+  width: 100%;
+  height: 8px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255,255,255,0.2);
+  border-radius: 4px;
+  outline: none;
+  cursor: pointer;
+}
+
+.duration-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.duration-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+  box-shadow: 0 6px 16px rgba(102, 126, 234, 0.5);
+}
+
+.duration-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.duration-slider:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.slider-range {
+  display: flex;
+  justify-content: space-between;
+  color: rgba(255,255,255,0.6);
+  font-size: 0.9rem;
+}
+
+.countdown-controls {
+  display: flex;
+  gap: 20px;
+}
+
+.control-btn {
+  padding: 16px 40px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+}
+
+.start-btn {
+  background: linear-gradient(135deg, #48bb78, #38a169);
+  color: white;
+}
+
+.start-btn:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(72, 187, 120, 0.4);
+}
+
+.start-btn.running {
+  background: linear-gradient(135deg, #ed8936, #dd6b20);
+}
+
+.reset-btn {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+}
+
+.reset-btn:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+}
+
+.mute-btn {
+  background: linear-gradient(135deg, #4a5568, #2d3748);
+  color: white;
+}
+
+.mute-btn:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(74, 85, 104, 0.4);
+}
+
+.mute-btn.muted {
+  background: linear-gradient(135deg, #a0aec0, #718096);
+}
+
+.control-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.progress-bar-container {
+  width: 100%;
+  height: 8px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 1s linear, background-color 0.5s ease;
+}
+
+@media (max-width: 768px) {
+  .countdown-header h2 {
+    font-size: 2rem;
+  }
+
+  .timer-display {
+    padding: 35px 25px;
+    gap: 10px;
+    border-radius: 20px;
+  }
+
+  .time-value {
+    font-size: clamp(3rem, 14vw, 5rem);
+  }
+
+  .time-separator {
+    font-size: clamp(2.4rem, 10vw, 4rem);
+    margin-top: -8px;
+  }
+
+  .time-label {
+    font-size: 0.95rem;
+    margin-top: 6px;
+  }
+
+  .countdown-complete {
+    font-size: 1.5rem;
+  }
+
+  .control-btn {
+    padding: 14px 30px;
+    font-size: 1.1rem;
+  }
+}

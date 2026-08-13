@@ -90,8 +90,15 @@
 }
 
 .joker-face {
-  font-size: 5rem;
+  width: 5rem;
+  height: 5rem;
   animation: bounce 1.5s infinite;
+}
+
+.joker-face svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 @keyframes bounce {
@@ -168,6 +175,50 @@
   align-items: center;
 }
 
+.surprise-import .input-group {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: 400px;
+}
+
+.surprise-input {
+  flex: 1;
+  padding: 12px 16px;
+  font-size: 1rem;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.1);
+  color: white;
+  outline: none;
+  transition: border-color 0.3s, background 0.3s;
+}
+
+.surprise-input::placeholder {
+  color: rgba(255,255,255,0.5);
+}
+
+.surprise-input:focus {
+  border-color: #f093fb;
+  background: rgba(255,255,255,0.15);
+}
+
+.surprise-import .add-option-btn {
+  padding: 12px 24px;
+  background: linear-gradient(135deg, #f093fb, #f5576c);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.surprise-import .add-option-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(240, 147, 251, 0.4);
+}
+
 .import-label {
   display: inline-block;
   padding: 12px 24px;
@@ -225,7 +276,8 @@
   }
 
   .joker-face {
-    font-size: 4rem;
+    width: 4rem;
+    height: 4rem;
   }
 
   .reveal-text {

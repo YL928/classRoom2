@@ -1,0 +1,216 @@
+/* 右下角悬浮按钮 */
+.float-toggle-btn {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 9999;
+  width: 56px;
+  height: 56px;
+  border: none;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  font-size: 1.6rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+}
+
+.float-toggle-btn:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+}
+
+/* 激活状态指示 */
+.float-toggle-btn.active {
+  background: linear-gradient(135deg, #48bb78, #38a169);
+  box-shadow: 0 0 0 4px rgba(72, 187, 120, 0.3), 0 6px 20px rgba(72, 187, 120, 0.5);
+}
+
+/* 浮窗容器：置顶 + 小尺寸 */
+.float-window {
+  position: fixed;
+  z-index: 10000;
+  width: 280px;
+  max-height: 400px;
+  background: rgba(30, 32, 48, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+
+/* 窗口标题栏（拖拽区域） */
+.float-window-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  cursor: grab;
+  background: rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.float-window-header:active {
+  cursor: grabbing;
+}
+
+.float-window-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: white;
+  font-size: 0.9rem;
+  pointer-events: none;
+}
+
+.float-window-controls {
+  display: flex;
+  gap: 6px;
+}
+
+.float-window-btn {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease;
+}
+
+.float-window-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.float-window-btn.close:hover {
+  background: #ff4757;
+}
+
+/* 窗口主体内容 */
+.float-window-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.float-time {
+  font-family: 'Courier New', monospace;
+  font-size: 2.4rem;
+  font-weight: bold;
+  text-align: center;
+  letter-spacing: 2px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.float-progress {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.float-progress-bar {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 1s linear, background-color 0.5s ease;
+}
+
+.float-finished {
+  text-align: center;
+  color: #ffd700;
+  font-weight: bold;
+  font-size: 1rem;
+  animation: floatPulse 1s ease-in-out infinite;
+}
+
+@keyframes floatPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+.float-controls {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.float-ctrl-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.float-ctrl-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.float-ctrl-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.float-ctrl-btn.start {
+  background: linear-gradient(135deg, #48bb78, #38a169);
+}
+
+.float-ctrl-btn.start.running {
+  background: linear-gradient(135deg, #ed8936, #dd6b20);
+}
+
+.float-ctrl-btn.reset {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+}
+
+.float-ctrl-btn.mute {
+  background: linear-gradient(135deg, #4a5568, #2d3748);
+}
+
+.float-ctrl-btn.mute.muted {
+  background: linear-gradient(135deg, #a0aec0, #718096);
+}
+
+/* 最小化：仅保留标题栏 */
+.float-window.minimized {
+  width: auto;
+  min-width: 160px;
+}
+
+.float-window.minimized .float-window-body {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .float-toggle-btn {
+    right: 16px;
+    bottom: 16px;
+    width: 48px;
+    height: 48px;
+    font-size: 1.4rem;
+  }
+
+  .float-window {
+    width: 240px;
+  }
+
+  .float-time {
+    font-size: 2rem;
+  }
+}
