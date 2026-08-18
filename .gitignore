@@ -5,8 +5,8 @@ node_modules/
 dist/
 dist-electron/
 
-# Release builds
-release/
+# Release builds (所有以 release 开头的目录)
+release*/
 
 # Logs
 logs
@@ -32,3 +32,7 @@ npm-debug.log*
 
 # Electron builder cache
 *.electron/
+
+# dsh (DeepSeek Harness) local toolchain & home
+.dsh/
+.dsh-home/

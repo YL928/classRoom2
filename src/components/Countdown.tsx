@@ -27,6 +27,7 @@ function Countdown({
   onFinishedChange,
 }: CountdownProps) {
   const intervalRef = useRef<number | null>(null);
+  const endAtRef = useRef(0); // 倒计时结束时刻（时间戳），用于按真实时间计算剩余秒数
   const audioContextRef = useRef<AudioContext | null>(null);
   const alarmTimeoutsRef = useRef<number[]>([]);
 
@@ -101,16 +102,26 @@ function Countdown({
 
   useEffect(() => {
     if (isRunning && secondsLeft > 0) {
+      // 首次启动时基于当前剩余秒数计算结束时刻；暂停/恢复后重新计算
+      if (endAtRef.current === 0) {
+        endAtRef.current = Date.now() + secondsLeft * 1000;
+      }
+
+      // 按真实时间计算剩余秒数：即使定时器被延迟（如系统休眠），显示也始终与真实时间一致
       intervalRef.current = window.setInterval(() => {
-        onSecondsLeftChange(prev => {
-          if (prev <= 1) {
-            onRunningChange(false);
-            onFinishedChange(true);
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
+        const remaining = Math.max(0, Math.ceil((endAtRef.current - Date.now()) / 1000));
+        if (remaining <= 0) {
+          endAtRef.current = 0;
+          onSecondsLeftChange(0);
+          onRunningChange(false);
+          onFinishedChange(true);
+          return;
+        }
+        onSecondsLeftChange(remaining);
+      }, 500);
+    } else {
+      // 暂停/重置时清除结束时刻，下次启动重新计算
+      endAtRef.current = 0;
     }
 
     return () => {

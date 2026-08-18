@@ -27,7 +27,7 @@ function logTopmost(line: string) {
 
 // Windows 硬置顶：直接调用 user32.SetWindowPos(HWND_TOPMOST)，绕过 Electron
 // setAlwaysOnTop 在透明无边框窗口上的失效问题。koffi 基于 N-API，Electron 下无需编译。
-type ForceTopmostFn = (hwnd: Buffer) => boolean;
+type ForceTopmostFn = (hwnd: Buffer, show: boolean) => boolean;
 
 function initForceTopmost(): ForceTopmostFn | null {
   if (process.platform !== 'win32') return null;
@@ -49,10 +49,12 @@ function initForceTopmost(): ForceTopmostFn | null {
     const SWP_NOSIZE = 0x0001;
     const SWP_NOMOVE = 0x0002;
     const SWP_NOACTIVATE = 0x0010;
-    // 注意：不要加 SWP_SHOWWINDOW，重复调用会让透明窗口强制重绘，导致闪烁
-    const flags = SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE;
-    return (hwnd: Buffer) => {
+    const SWP_SHOWWINDOW = 0x0040;
+    const flagsBase = SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE;
+    return (hwnd: Buffer, show: boolean) => {
       const handle = hwnd.readBigInt64LE();
+      // SWP_SHOWWINDOW 仅在窗口被隐藏后恢复时加上，避免重复调用触发透明窗口强制重绘（闪烁）
+      const flags = flagsBase | (show ? SWP_SHOWWINDOW : 0);
       return setWindowPos(handle, HWND_TOPMOST, 0, 0, 0, 0, flags);
     };
   } catch (error) {
@@ -102,7 +104,9 @@ function createChildWindow() {
         nodeIntegration: true,
         contextIsolation: false,
         webSecurity: false,
-        allowRunningInsecureContent: true
+        allowRunningInsecureContent: true,
+        // 演示 PPT 时主窗口被全屏遮挡，禁用后台节流保证倒计时定时器正常跳动
+        backgroundThrottling: false
       }
     });
 
@@ -118,10 +122,14 @@ function createChildWindow() {
     // Windows 使用原生 SetWindowPos(HWND_TOPMOST) 硬置顶；其他平台回退到 moveTop + setAlwaysOnTop。
     const keepOnTop = () => {
       if (childWin && !childWin.isDestroyed()) {
+        // 被其他程序（如 PPT 全屏播放）隐藏/最小化后，先恢复显示再置顶
+        const wasHidden = !childWin.isVisible();
+        if (childWin.isMinimized()) childWin.restore();
+        if (wasHidden) childWin.show();
         let native = false;
         if (forceTopmost) {
           try {
-            native = forceTopmost(childWin.getNativeWindowHandle());
+            native = forceTopmost(childWin.getNativeWindowHandle(), wasHidden);
           } catch (error) {
             console.error('[force-topmost] SetWindowPos 调用失败:', error);
           }
@@ -136,12 +144,12 @@ function createChildWindow() {
         );
       }
     };
-    // 置顶重断言策略：失焦/聚焦时立即抬升（事件驱动），配合 10s 低频兜底。
+    // 置顶重断言策略：失焦/聚焦时立即抬升（事件驱动），配合 5s 低频兜底。
     // 避免高频 SetWindowPos：Win7 下与 PowerPoint 全屏播放等置顶窗口互相争抢，
     // 每次调用都会触发窗口重绘/合成，表现为子窗口（或覆盖区域）持续闪烁。
     childWin.on('blur', keepOnTop);
     childWin.on('focus', keepOnTop);
-    const topmostTimer = setInterval(keepOnTop, 10000);
+    const topmostTimer = setInterval(keepOnTop, 5000);
 
     // 初始位置：靠近母窗口所在显示器，避免脱离可视范围
     const x = Math.round(workArea.x + workArea.width - CHILD_WIDTH - 24);
@@ -166,6 +174,15 @@ function createChildWindow() {
     });
 
     loadAppPage(childWin, { child: '1' });
+
+    // 渲染进程异常退出时（Win7 下透明窗口 + GPU 问题可能导致），自动重载页面恢复显示
+    childWin.webContents.on('render-process-gone', (_event, details) => {
+      console.error('[child-window] 渲染进程异常退出:', details.reason);
+      if (childWin && !childWin.isDestroyed()) {
+        loadAppPage(childWin, { child: '1' });
+        keepOnTop();
+      }
+    });
   } catch (error) {
     console.error('创建独立子窗口失败:', error);
   }
@@ -182,7 +199,9 @@ app.whenReady().then(() => {
       nodeIntegration: true,
       contextIsolation: false,
       webSecurity: false,
-      allowRunningInsecureContent: true
+      allowRunningInsecureContent: true,
+      // 演示 PPT 时主窗口被全屏遮挡，禁用后台节流保证倒计时定时器正常跳动
+      backgroundThrottling: false
     }
   });
 

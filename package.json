@@ -28,8 +28,9 @@
     "appId": "com.randompicker.app",
     "productName": "随机抽取程序",
     "directories": {
-      "output": "release"
+      "output": "release-v2"
     },
+    "asar": false,
     "files": [
       "dist/**/*",
       "dist-electron/**/*"
