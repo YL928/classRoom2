@@ -36,3 +36,9 @@ npm-debug.log*
 # dsh (DeepSeek Harness) local toolchain & home
 .dsh/
 .dsh-home/
+
+# 认证服务运行产物
+server/node_modules/
+server/.env
+server/auth.db*
+server/keys/

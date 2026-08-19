@@ -1,0 +1,18 @@
+{
+  "name": "random-picker-auth-server",
+  "version": "1.0.0",
+  "description": "随机抽取程序远程认证服务（认证号生成/设备绑定/激活校验/管理后台）",
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "test": "node e2e-smoke.mjs",
+    "test:smoke": "node --test smoke.test.mjs"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

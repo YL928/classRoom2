@@ -1,0 +1,26 @@
+# 认证服务 · Docker Compose（测试环境快速启动）
+# 用法: docker compose up -d --build
+# 环境变量可从同目录 .env 自动读取，未配置时使用默认值
+services:
+  auth-server:
+    build: .
+    image: auth-server:test
+    container_name: auth-server-test
+    ports:
+      - "${PORT:-8443}:8443"
+    environment:
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-admin123456}"
+      HMAC_SECRET: "${HMAC_SECRET:-change-me-hmac-secret}"
+      RATE_LIMIT_PER_MINUTE: "${RATE_LIMIT_PER_MINUTE:-30}"
+    volumes:
+      - auth-data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8443/api/v1/server-time"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  auth-data:

@@ -1,6 +1,7 @@
 import { app, BrowserWindow, ipcMain, screen } from 'electron';
 import path from 'path';
 import fs from 'fs';
+import * as auth from './auth';
 
 const CHILD_WIDTH = 300;
 const CHILD_HEIGHT = 200;
@@ -191,6 +192,11 @@ function createChildWindow() {
 app.whenReady().then(() => {
   // 日志文件写入用户数据目录（UTF-8），终端乱码时可查看此文件
   logFilePath = path.join(app.getPath('userData'), 'child-window.log');
+
+  // 认证 IPC：渲染进程通过 invoke 调用
+  ipcMain.handle('auth:get-status', () => auth.getAuthStatus());
+  ipcMain.handle('auth:activate', (_event, key: string) => auth.activate(String(key ?? '')));
+  ipcMain.handle('auth:check', () => auth.checkAuth());
 
   mainWin = new BrowserWindow({
     width: 1000,

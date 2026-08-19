@@ -1,0 +1,13 @@
+node_modules
+.env
+*.log
+auth.db
+auth.db-shm
+auth.db-wal
+keys/
+e2e-smoke.mjs
+deploy-test.sh
+docker-compose.yml
+Dockerfile
+.dockerignore
+DEPLOY.md

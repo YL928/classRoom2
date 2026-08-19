@@ -1,0 +1,55 @@
+# 认证服务冒烟测试流水线
+# 每次 push / pull_request 自动运行 server/ 目录的全链路冒烟测试（smoke.test.mjs）
+# 手动触发: Actions 页面 -> Run workflow
+name: Smoke Test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    name: 认证服务冒烟测试
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 启动认证服务（后台）
+        env:
+          PORT: 8451
+          ADMIN_PASSWORD: admin123456
+          HMAC_SECRET: ci-hmac-secret-change-me
+        run: nohup node index.js > server.log 2>&1 &
+
+      - name: 等待服务就绪
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8451/api/v1/server-time > /dev/null 2>&1; then
+              echo "服务已就绪"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "服务启动超时（30 秒），最近日志："
+          tail -n 20 server.log || true
+          exit 1
+
+      - name: 运行冒烟测试
+        env:
+          BASE_URL: http://127.0.0.1:8451
+        run: npm run test:smoke
